@@ -16,6 +16,7 @@ import java.util.Collection;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -136,6 +137,20 @@ public class MiscUtilsImpl implements MiscUtils {
         return new ClientboundSetPlayerTeamPacket.Parameters(team);
     }
 
+    @Override
+    public Object createTeamParametersPacketObject(BaseComponent displayName, BaseComponent prefix, BaseComponent suffix, OptionStatus nameTagDisplay, OptionStatus collisionRule, NamedTextColor color, boolean seeFriendlyInvisibles, boolean allowFriendlyFire) {
+        Scoreboard scoreboard = new Scoreboard();
+        PlayerTeam team = new PlayerTeam(scoreboard, BaseComponent.toPlainText(displayName));
+        team.setDisplayName(baseComponentToComponent(displayName));
+        team.setPlayerPrefix(baseComponentToComponent(prefix));
+        team.setPlayerSuffix(baseComponentToComponent(suffix));
+        team.setNameTagVisibility(Visibility.values()[nameTagDisplay.ordinal()]);
+        team.setCollisionRule(net.minecraft.world.scores.Team.CollisionRule.values()[collisionRule.ordinal()]);
+        team.setColor(color == null ? ChatFormatting.RESET : PaperAdventure.asVanilla(color));
+        team.setSeeFriendlyInvisibles(seeFriendlyInvisibles);
+        team.setAllowFriendlyFire(allowFriendlyFire);
+        return new ClientboundSetPlayerTeamPacket.Parameters(team);
+    }
     private static Component baseComponentToComponent(BaseComponent c) {
         if (c == null) {
             return PaperAdventure.asVanilla(net.kyori.adventure.text.Component.empty());

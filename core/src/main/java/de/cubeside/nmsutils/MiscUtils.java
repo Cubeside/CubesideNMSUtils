@@ -3,6 +3,7 @@ package de.cubeside.nmsutils;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import java.util.Collection;
 import java.util.UUID;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.md_5.bungee.api.chat.BaseComponent;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -21,7 +22,12 @@ public interface MiscUtils {
      */
     void setBlockMapColorTransparent(Material m);
 
+    @Deprecated
     default Object createTeamParametersPacketObject(BaseComponent displayName, BaseComponent prefix, BaseComponent suffix, OptionStatus nameTagDisplay, OptionStatus collisionRule, ChatColor color, boolean seeFriendlyInvisibles, boolean allowFriendlyFire) {
+        throw new IllegalStateException("not implemented in this version");
+    }
+
+    default Object createTeamParametersPacketObject(BaseComponent displayName, BaseComponent prefix, BaseComponent suffix, OptionStatus nameTagDisplay, OptionStatus collisionRule, NamedTextColor color, boolean seeFriendlyInvisibles, boolean allowFriendlyFire) {
         throw new IllegalStateException("not implemented in this version");
     }
 
