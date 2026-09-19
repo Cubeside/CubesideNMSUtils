@@ -152,9 +152,9 @@ public class NbtUtilsImpl implements NbtUtils {
         compound = PlatformHooks.get().convertNBT(References.ITEM_STACK, DataFixers.getDataFixer(), compound, dataVersion, getCurrentDataVersion());
 
         if (compound.getStringOr("id", "minecraft:air").equals("minecraft:air")) {
-            return CraftItemStack.asCraftMirror(net.minecraft.world.item.ItemStack.EMPTY);
+            return CraftItemStack.asBukkitMirror(net.minecraft.world.item.ItemStack.EMPTY);
         }
-        return CraftItemStack.asCraftMirror(net.minecraft.world.item.ItemStack.CODEC.parse(
+        return CraftItemStack.asBukkitMirror(net.minecraft.world.item.ItemStack.CODEC.parse(
                 CraftRegistry.getMinecraftRegistry().createSerializationContext(NbtOps.INSTANCE), compound).getOrThrow());
     }
 

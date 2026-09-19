@@ -21,6 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.attribute.EnvironmentAttributeMap;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.biome.Biome;
@@ -81,7 +82,6 @@ public class BiomeUtilsImpl implements BiomeUtils {
             mojangPrecipitation = true;
         }
         builder.hasPrecipitation(mojangPrecipitation);
-        builder.mobSpawnSettings(forestbiome.getMobSettings());
         builder.generationSettings(forestbiome.getGenerationSettings());
         builder.temperatureAdjustment(TemperatureModifier.NONE);
         BiomeSpecialEffects.Builder effects = new BiomeSpecialEffects.Builder();
@@ -102,13 +102,13 @@ public class BiomeUtilsImpl implements BiomeUtils {
         EnvironmentAttributeMap.Builder attributes = EnvironmentAttributeMap.builder();
         attributes.putAll(forestbiome.getAttributes());
         if (fogColor != null) {
-            attributes.set(EnvironmentAttributes.FOG_COLOR, fogColor);
+            attributes.set(EnvironmentAttributes.FOG_COLOR, ARGB.vector3fFromRGB24(fogColor));
         }
         if (waterFogColor != null) {
-            attributes.set(EnvironmentAttributes.WATER_FOG_COLOR, waterFogColor);
+            attributes.set(EnvironmentAttributes.WATER_FOG_COLOR, ARGB.vector3fFromRGB24(waterFogColor));
         }
         if (skyColor != null) {
-            attributes.set(EnvironmentAttributes.SKY_COLOR, skyColor);
+            attributes.set(EnvironmentAttributes.SKY_COLOR, ARGB.vector3fFromRGB24(skyColor));
         }
         builder.putAttributes(attributes.build());
 
@@ -153,14 +153,17 @@ public class BiomeUtilsImpl implements BiomeUtils {
     public org.bukkit.generator.BiomeProvider getVanillaOverworldBiomeProvider(long seed) {
         LevelStem stem = MinecraftServer.getServer().registryAccess().lookupOrThrow(Registries.LEVEL_STEM).getValue(LevelStem.OVERWORLD);
 
-        final net.minecraft.world.level.levelgen.RandomState randomState;
+        final net.minecraft.core.HolderGetter<net.minecraft.world.level.levelgen.synth.NormalNoise> noiseGetter = MinecraftServer.getServer().registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.NOISE);
+        final net.minecraft.world.level.levelgen.NoiseGeneratorSettings generatorSettings;
         if (stem.generator() instanceof net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator noiseBasedChunkGenerator) {
-            randomState = net.minecraft.world.level.levelgen.RandomState.create(noiseBasedChunkGenerator.generatorSettings().value(),
-                    MinecraftServer.getServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed);
+            generatorSettings = noiseBasedChunkGenerator.generatorSettings().value();
         } else {
-            randomState = net.minecraft.world.level.levelgen.RandomState.create(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.dummy(),
-                    MinecraftServer.getServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE), seed);
+            generatorSettings = MinecraftServer.getServer().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.NOISE_SETTINGS)
+                    .getValueOrThrow(net.minecraft.world.level.levelgen.NoiseGeneratorSettings.OVERWORLD);
         }
+        final net.minecraft.world.level.levelgen.RandomState randomState = net.minecraft.world.level.levelgen.RandomState.create(noiseGetter, seed, generatorSettings);
+        final net.minecraft.world.level.biome.BiomeResolver biomeResolver = stem.generator().getBiomeSource().createUncachedResolver(randomState);
 
         final java.util.List<org.bukkit.block.Biome> possibleBiomes = stem.generator().getBiomeSource().possibleBiomes().stream()
                 .map(biome -> org.bukkit.craftbukkit.block.CraftBiome.minecraftHolderToBukkit(biome))
@@ -168,8 +171,7 @@ public class BiomeUtilsImpl implements BiomeUtils {
         return new org.bukkit.generator.BiomeProvider() {
             @Override
             public org.bukkit.block.Biome getBiome(final WorldInfo worldInfo, final int x, final int y, final int z) {
-                return org.bukkit.craftbukkit.block.CraftBiome.minecraftHolderToBukkit(
-                        stem.generator().getBiomeSource().getNoiseBiome(x >> 2, y >> 2, z >> 2, randomState.sampler()));
+                return org.bukkit.craftbukkit.block.CraftBiome.minecraftHolderToBukkit(biomeResolver.getNoiseBiome(x >> 2, y >> 2, z >> 2));
             }
 
             @Override
