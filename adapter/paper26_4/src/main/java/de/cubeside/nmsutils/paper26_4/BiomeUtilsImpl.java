@@ -10,7 +10,6 @@ import io.papermc.paper.registry.RegistryKey;
 import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.IdentityHashMap;
-import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Holder.Reference;
 import net.minecraft.core.MappedRegistry;
@@ -118,7 +117,7 @@ public class BiomeUtilsImpl implements BiomeUtils {
         Reference<Biome> biomeHolder = registrywritable.register(newKey, newbiome, RegistrationInfo.BUILT_IN);
 
         try {
-            FIELD_MAPPED_HOLDER_REFERENCE_TAGS.set(biomeHolder, Set.of());
+            FIELD_MAPPED_HOLDER_REFERENCE_TAGS.set(biomeHolder, it.unimi.dsi.fastutil.objects.ReferenceSets.emptySet()); // 26.4: the field is a ReferenceSet
             FIELD_MAPPED_REGISTRY_UNREGISTERED_INTRUSIVE_HOLDERS.set(registrywritable, null);
             FIELD_MAPPED_REGISTRY_FROZEN.set(registrywritable, true);
         } catch (IllegalArgumentException | IllegalAccessException e) {
