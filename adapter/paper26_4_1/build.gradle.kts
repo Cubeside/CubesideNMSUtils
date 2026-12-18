@@ -37,7 +37,7 @@ dependencies {
   implementation(project(":core"))
   // implementation("de.cubeside.nmsutils:nmsutils-core:0.0.1-SNAPSHOT")
   compileOnly("net.kyori:adventure-text-serializer-ansi:4.24.0")
-  paperweight.paperDevBundle("26.4.build.51-alpha")
+  paperweight.paperDevBundle("26.4.1.build.73-alpha")
   // paperweight.foliaDevBundle("1.20.4-R0.1-SNAPSHOT")
   // paperweight.devBundle("com.example.paperfork", "1.20.4-R0.1-SNAPSHOT")
 }
